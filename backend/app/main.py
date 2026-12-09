@@ -10,6 +10,7 @@ from .config import Settings, get_settings
 from .db import Database
 from .deps import get_session
 from .routers import chat, logs, teacher
+from .vercel_compat import VercelPathMiddleware, apply_vercel_defaults
 
 
 def create_app(settings: Settings | None = None, ai_transport: httpx.BaseTransport | None = None) -> FastAPI:
@@ -28,6 +29,8 @@ def create_app(settings: Settings | None = None, ai_transport: httpx.BaseTranspo
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type", "X-Class-Key", "Authorization"],
     )
+    # Ditambahkan terakhir = lapisan terluar: path asli dipulihkan sebelum CORS dan routing (hosting Vercel).
+    app.add_middleware(VercelPathMiddleware)
 
     @app.get("/api/health", tags=["health"])
     def health() -> dict[str, str]:
@@ -39,4 +42,5 @@ def create_app(settings: Settings | None = None, ai_transport: httpx.BaseTranspo
     return app
 
 
+apply_vercel_defaults()  # hanya berpengaruh bila env VERCEL diset (di server Vercel)
 app = create_app()
