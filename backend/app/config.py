@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     # Format: "8A:kunci-a,8B:kunci-b"
     class_keys: str = ""
     teacher_token: str = ""
-    frontend_origin: str = "http://localhost:5173"
+    frontend_origin: str = "http://localhost:5174,http://localhost:5173"
 
     # Chatbot AI (eksperimen [EXP-AI], opsional). Penyedia apa pun yang punya endpoint kompatibel OpenAI
     # (POST {AI_BASE_URL}/chat/completions), saat ini Gemini. Kunci kosong = /api/chat membalas 503.

@@ -11,6 +11,7 @@ import {
   chatServerConfigured,
   sendChat,
   validateQuestion,
+  warmUp,
   type ChatMessage,
 } from '../lib/chat';
 import '../styles/chat.css';
@@ -53,6 +54,20 @@ export default function Chat() {
       window.removeEventListener('focus', again);
     };
   }, []);
+
+  // Bangunkan server hosting (bisa "tidur") begitu halaman dibuka, sebelum siswa selesai mengetik.
+  const apiUrl = cfg?.apiUrl;
+  useEffect(() => {
+    if (apiUrl && online) void warmUp(apiUrl);
+  }, [apiUrl, online]);
+
+  // Bila jawaban lama (server baru bangun), beri tahu alasannya.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!loading) return setSlow(false);
+    const t = setTimeout(() => setSlow(true), 8000);
+    return () => clearTimeout(t);
+  }, [loading]);
 
   // Batalkan permintaan yang masih berjalan saat halaman ditutup.
   useEffect(() => () => abortRef.current?.abort(), []);
@@ -135,7 +150,7 @@ export default function Chat() {
         ))}
         {loading && (
           <p className="muted chat-loading" role="status">
-            Chatbot sedang menulis jawaban…
+            {slow ? 'Server sedang bersiap. Tunggu sebentar, ya…' : 'Chatbot sedang menulis jawaban…'}
           </p>
         )}
         <div ref={endRef} />

@@ -7,6 +7,7 @@ import {
   historyForRequest,
   sendChat,
   validateQuestion,
+  warmUp,
   type ChatMessage,
 } from './chat';
 
@@ -56,6 +57,23 @@ describe('errorForStatus', () => {
     [500, CHAT_ERRORS.server],
   ])('status %i → pesan yang sesuai', (status, msg) => {
     expect(errorForStatus(status)).toBe(msg);
+  });
+});
+
+describe('warmUp', () => {
+  it('memanggil /health tanpa kunci kelas', async () => {
+    const fetchFn = vi.fn(async () => jsonResponse(200, { status: 'ok' }));
+    expect(await warmUp('http://api.test/api', fetchFn as unknown as typeof fetch)).toBe(true);
+    const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('http://api.test/api/health');
+    expect(init.headers).toBeUndefined();
+  });
+
+  it('gagal jaringan → false, tidak melempar', async () => {
+    const fetchFn = vi.fn(async () => {
+      throw new TypeError('Failed to fetch');
+    });
+    expect(await warmUp('http://api.test/api', fetchFn as unknown as typeof fetch)).toBe(false);
   });
 });
 

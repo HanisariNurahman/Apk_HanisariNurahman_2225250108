@@ -31,7 +31,9 @@ export default defineConfig({
       },
     }),
   ],
-  server: { host: true },
+  // Port dikunci: harus cocok dengan FRONTEND_ORIGIN (CORS) di backend/.env, dan localStorage
+  // (kode siswa, kunci kelas) terikat ke port. strictPort → galat jelas bila port terpakai, bukan pindah diam-diam.
+  server: { host: true, port: 5174, strictPort: true },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],

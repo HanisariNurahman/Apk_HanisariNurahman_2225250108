@@ -68,8 +68,24 @@ export function errorForStatus(status: number): string {
   return CHAT_ERRORS.server;
 }
 
-/** Batas waktu di sisi HP. Sedikit lebih lama dari timeout backend (20 detik) agar galat 504 server sempat tiba. */
-export const CLIENT_TIMEOUT_MS = 30_000;
+/**
+ * Batas waktu di sisi HP. Lebih lama dari timeout backend (20 detik), dan memberi ruang
+ * bagi server hosting gratis yang sedang "tidur" untuk bangun (bisa ±1 menit).
+ */
+export const CLIENT_TIMEOUT_MS = 75_000;
+
+/**
+ * Bangunkan server lebih awal (GET /health) saat halaman chatbot dibuka, agar pertanyaan
+ * pertama tidak menunggu lama. Tanpa kunci kelas, tanpa data siswa. Tidak pernah melempar error.
+ */
+export async function warmUp(apiUrl: string, fetchFn: typeof fetch = globalThis.fetch): Promise<boolean> {
+  try {
+    const res = await fetchFn(`${apiUrl}/health`, { method: 'GET' });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 
 /** Kirim percakapan ke /api/chat. Tidak pernah melempar error; galat dikembalikan sebagai pesan siap tampil. */
 export async function sendChat(

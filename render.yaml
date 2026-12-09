@@ -1,0 +1,39 @@
+# Blueprint Render untuk backend PeluangKu (FastAPI): log penelitian + chatbot uji coba [EXP-AI].
+# Cara pakai: dashboard.render.com → New → Blueprint → pilih repo ini → isi nilai yang diminta.
+# Rahasia (AI_API_KEY, CLASS_KEYS) TIDAK ditulis di sini; diisi di dashboard Render (sync: false).
+services:
+  - type: web
+    name: peluangku-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      # Alamat GitHub Pages (CORS). Hanya origin, tanpa path.
+      - key: FRONTEND_ORIGIN
+        value: https://hanisarinurahman.github.io
+      # Penyedia AI kompatibel OpenAI (saat ini Gemini)
+      - key: AI_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      - key: AI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: AI_TIMEOUT
+        value: "20"
+      # Diisi di dashboard: API key Gemini
+      - key: AI_API_KEY
+        sync: false
+      # Diisi di dashboard, format: 8A:kunci-a,8B:kunci-b
+      - key: CLASS_KEYS
+        sync: false
+      # Token Area guru/peneliti dibuat acak otomatis oleh Render (lihat di tab Environment)
+      - key: TEACHER_TOKEN
+        generateValue: true
+      # PERHATIAN: SQLite di paket gratis Render terhapus setiap server dimulai ulang.
+      # Untuk pengumpulan log penelitian sungguhan, ganti dengan URL PostgreSQL (mis. Neon):
+      # postgresql+psycopg://user:pass@host/db
+      - key: DATABASE_URL
+        value: sqlite:///./peluangku.db
