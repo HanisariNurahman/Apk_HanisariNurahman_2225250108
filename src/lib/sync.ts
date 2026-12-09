@@ -5,7 +5,7 @@
 // - Fitur belajar tidak bergantung pada modul ini: tanpa VITE_API_URL, sinkronisasi mati.
 
 import type { AttemptLog } from '../types';
-import { keys, listStudentCodes, loadLogs, readJSON, writeJSON } from './storage';
+import { keys, listStudentCodes, loadLogs, readJSON, remove, writeJSON } from './storage';
 
 export const MAX_BATCH = 500;
 
@@ -90,11 +90,31 @@ export function syncStudent(studentCode: string, cfg: SyncConfig): Promise<SyncR
   return job;
 }
 
+/** Kunci kelas yang tersimpan di HP ini ('' bila belum ada). Dipakai sinkronisasi log dan chatbot. */
+export function loadClassKey(): string {
+  const v = readJSON<unknown>(keys.classKey, null);
+  return typeof v === 'string' ? v.trim() : '';
+}
+
+/**
+ * Simpan kunci kelas (spasi di tepi dibuang; kosong → dihapus). Dipanggil setiap kali guru mengetik,
+ * agar kunci tidak hilang walau halaman ditinggalkan tanpa blur atau tanpa menekan "Kirim sekarang".
+ * Mengembalikan false jika penyimpanan gagal.
+ */
+export function saveClassKey(raw: string): boolean {
+  const key = raw.trim();
+  if (!key) {
+    remove(keys.classKey);
+    return true;
+  }
+  return writeJSON(keys.classKey, key);
+}
+
 /** Konfigurasi dari env build + kunci kelas di localStorage. null → sinkronisasi mati (aplikasi tetap jalan offline). */
 export function configFromEnv(): SyncConfig | null {
   const apiUrl = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
-  const classKey = readJSON<unknown>(keys.classKey, null);
-  if (!apiUrl || typeof classKey !== 'string' || !classKey) return null;
+  const classKey = loadClassKey();
+  if (!apiUrl || !classKey) return null;
   return { apiUrl, classKey };
 }
 

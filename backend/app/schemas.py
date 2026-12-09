@@ -60,6 +60,44 @@ class LogBatchResult(CamelModel):
     duplicates: list[str]
 
 
+# --- Chat (eksperimen [EXP-AI]) -------------------------------------------------------------
+# Klien hanya boleh mengirim role user/assistant; system prompt ditetapkan di server.
+
+MAX_CHAT_MESSAGES = 10
+MAX_CHAT_CHARS = 1000
+
+
+class ChatMessage(CamelModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="forbid")
+
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=MAX_CHAT_CHARS)
+
+    @field_validator("content")
+    @classmethod
+    def _not_blank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Pesan tidak boleh kosong")
+        return v
+
+
+class ChatRequest(CamelModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="forbid")
+
+    messages: list[ChatMessage] = Field(min_length=1, max_length=MAX_CHAT_MESSAGES)
+
+    @model_validator(mode="after")
+    def _last_is_user(self) -> "ChatRequest":
+        if self.messages[-1].role != "user":
+            raise ValueError("Pesan terakhir harus dari user")
+        return self
+
+
+class ChatReply(CamelModel):
+    reply: str
+    model: str
+
+
 class StudentSummary(CamelModel):
     class_code: str
     student_code: str

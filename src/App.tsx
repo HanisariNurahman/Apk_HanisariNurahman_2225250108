@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { StudentProvider, useStudent } from './components/StudentProvider';
 import { requestSync } from './lib/sync';
+import Chat from './pages/Chat';
 import FractionRefresher from './pages/FractionRefresher';
 import Home from './pages/Home';
 import { LessonDeck, LessonList } from './pages/Learn';
@@ -34,6 +35,7 @@ function AppRoutes() {
       <Route path="/simulasi" element={<Simulation />} />
       <Route path="/pecahan" element={<FractionRefresher />} />
       <Route path="/guru" element={<TeacherArea />} />
+      <Route path="/tanya" element={<Chat />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

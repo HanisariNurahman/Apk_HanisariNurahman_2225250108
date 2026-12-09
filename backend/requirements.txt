@@ -3,5 +3,7 @@ uvicorn>=0.32
 sqlalchemy>=2.0.36,<2.1
 pydantic>=2.10,<3
 pydantic-settings>=2.6,<3
+# Klien HTTP untuk penyedia AI (/api/chat)
+httpx>=0.28,<1
 # Driver PostgreSQL untuk produksi (DATABASE_URL=postgresql+psycopg://...)
 psycopg[binary]>=3.2

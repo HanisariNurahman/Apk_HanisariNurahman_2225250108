@@ -1,20 +1,25 @@
-"""PeluangKu API: hanya mengumpulkan log penelitian. Aplikasi belajar tetap berjalan tanpa server."""
+"""PeluangKu API: mengumpulkan log penelitian, plus chatbot eksperimen [EXP-AI].
+Aplikasi belajar tetap berjalan tanpa server."""
 
+import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from .ai_client import AIClient
 from .config import Settings, get_settings
 from .db import Database
 from .deps import get_session
-from .routers import logs, teacher
+from .routers import chat, logs, teacher
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, ai_transport: httpx.BaseTransport | None = None) -> FastAPI:
+    """`ai_transport` hanya diisi saat tes (httpx.MockTransport) agar tidak ada panggilan jaringan."""
     settings = settings or get_settings()
     db = Database(settings.database_url)
 
     app = FastAPI(title="PeluangKu API", version="0.1.0")
     app.state.db = db
+    app.state.ai = AIClient(settings, transport=ai_transport)
     app.dependency_overrides[get_settings] = lambda: settings
     app.dependency_overrides[get_session] = db.session
     app.add_middleware(
@@ -30,6 +35,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(logs.router)
     app.include_router(teacher.router)
+    app.include_router(chat.router)
     return app
 
 

@@ -1,7 +1,9 @@
-// Menu ⋮ di Beranda (DESIGN §3): Ganti kode siswa · Ukuran huruf · Mode gelap · Area guru.
+// Menu ⋮ di Beranda (DESIGN §3): Ganti kode siswa · Ukuran huruf · Mode gelap · Tanya Chatbot · Area guru.
+// "Tanya Chatbot" [EXP-AI] hanya tampil bila server diatur (VITE_API_URL). Beranda tetap maksimal 4 tile.
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { chatServerConfigured } from '../lib/chat';
 import type { FontScale, Progress, ThemeSetting } from '../types';
 
 const FONT_OPTIONS: { value: FontScale; label: string; aria: string }[] = [
@@ -100,6 +102,11 @@ export default function AppMenu({
             ))}
           </div>
 
+          {chatServerConfigured() && (
+            <Link to="/tanya" className="app-menu-item app-menu-link">
+              Tanya Chatbot (uji coba)
+            </Link>
+          )}
           <Link to="/guru" className="app-menu-item app-menu-link">
             Area guru
           </Link>

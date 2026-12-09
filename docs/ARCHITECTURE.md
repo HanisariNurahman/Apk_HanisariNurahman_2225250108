@@ -56,7 +56,7 @@ Aplikasi/
 │   └── content/       lessons.ts, problems.ts, fractionCards.ts
 ├── backend/
 │   ├── pyproject.toml / requirements.txt
-│   ├── .env.example                # DATABASE_URL, CLASS_KEYS, TEACHER_TOKEN, FRONTEND_ORIGIN
+│   ├── .env.example                # DATABASE_URL, CLASS_KEYS, TEACHER_TOKEN, FRONTEND_ORIGIN, AI_*
 │   ├── app/
 │   │   ├── main.py                 # FastAPI app, CORS, router
 │   │   ├── config.py               # baca variabel lingkungan
@@ -64,9 +64,11 @@ Aplikasi/
 │   │   ├── models.py               # tabel attempt_logs
 │   │   ├── schemas.py              # Pydantic (cermin types.ts AttemptLog)
 │   │   ├── security.py             # cek X-Class-Key & token guru
+│   │   ├── ai_client.py            # klien penyedia AI kompatibel OpenAI (eksperimen [EXP-AI])
 │   │   └── routers/
 │   │       ├── logs.py             # POST /api/logs
-│   │       └── teacher.py          # GET /api/teacher/...
+│   │       ├── teacher.py          # GET /api/teacher/...
+│   │       └── chat.py             # POST /api/chat (eksperimen [EXP-AI])
 │   └── tests/                      # pytest + TestClient
 └── analysis/
     ├── requirements.txt            # matplotlib (+ numpy), pytest
@@ -128,12 +130,22 @@ export interface AttemptLog {
 | `POST /api/logs` | header `X-Class-Key` | Body `{ logs: AttemptLog[] }` (maks. 500). Balasan `{ accepted: string[], duplicates: string[] }` |
 | `GET /api/teacher/logs?class_code=&student_code=&format=json\|csv` | `Authorization: Bearer <TEACHER_TOKEN>` | Data mentah untuk analisis |
 | `GET /api/teacher/summary?class_code=` | token guru | Per siswa: soal dikerjakan, % benar, rata-rata level petunjuk (awal vs akhir), pembahasan dibuka |
+| `POST /api/chat` *(eksperimen [EXP-AI])* | header `X-Class-Key` | Body `{ messages: {role: "user"\|"assistant", content}[] }` (1–10 pesan, ≤ 1000 karakter, pesan terakhir dari `user`). Balasan `{ reply, model }`. Galat: 503 belum diatur, 504 timeout, 429 batas laju, 502 galat penyedia AI |
 
 Aturan:
 - **Idempoten:** `id` log adalah primary key. Mengirim ulang log yang sama tidak membuat duplikat, jadi aman jika koneksi putus.
 - **Validasi** (Pydantic): `studentCode` cocok `^[A-Z]\d{1,3}$`, `step` salah satu dari 5 nilai, `maxHintLevel` 0–3, `endedAt ≥ startedAt`.
 - `X-Class-Key` dicocokkan dengan daftar `CLASS_KEYS` di server. Ini mencegah kiriman iseng; bukan autentikasi kuat.
 - CORS hanya untuk `FRONTEND_ORIGIN`.
+- **Chatbot (eksperimen, opsional):** `/api/chat` meneruskan pesan ke penyedia AI dengan endpoint kompatibel OpenAI
+  (`POST {AI_BASE_URL}/chat/completions`). Saat ini Gemini (`https://generativelanguage.googleapis.com/v1beta/openai`), model diatur lewat `AI_MODEL`.
+  Penyedia bisa diganti hanya lewat `.env` (`AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY`), tanpa mengubah kode.
+  `AI_API_KEY` (nama lama `GEMINI_API_KEY`/`DEEPSEEK_API_KEY` tetap diterima) hanya ada di `backend/.env` atau env hosting. Key tidak pernah dikirim ke frontend, dicatat di log, atau muncul di respons.
+  Yang dikirim ke penyedia AI hanya teks pesan dan *system prompt* dari server. Kode siswa/kelas tidak ikut dikirim.
+  Fitur belajar tidak bergantung pada endpoint ini. Prompt dan alur bimbingan akan disesuaikan dengan RMT.
+  Frontend: `src/lib/chat.ts` (klien + validasi, teruji) dan `src/pages/Chat.tsx` (rute `#/tanya`, dari menu ⋮).
+  Frontend hanya mengirim `X-Class-Key` (kunci kelas yang sama dengan sinkronisasi log), tidak pernah key penyedia AI.
+  Percakapan hanya ada di memori halaman, tidak masuk `localStorage` atau log penelitian.
 - Semua waktu dinormalkan ke **UTC** saat diterima, dan diekspor dengan zona (`+00:00`), karena SQLite tidak menyimpan zona waktu.
 - JSON memakai camelCase (sama dengan `types.ts`); kolom CSV memakai snake_case (nama kolom tabel).
 

@@ -36,6 +36,9 @@ kesulitan siswa tidak hanya berasal dari konsep, tetapi juga dari cara materi da
 
 - Peluang kejadian majemuk, permutasi, atau kombinasi
 - Akun/login siswa, kelas daring, chat, atau fitur belajar yang membutuhkan internet
+  - *Pengecualian eksperimen [EXP-AI]:* backend punya endpoint chatbot AI (`POST /api/chat`, saat ini memakai Gemini) yang opsional.
+    Belum ada UI siswa. Alur bimbingan akan disesuaikan dengan RMT dan prinsip beban kognitif sebelum dipakai siswa.
+    Fitur belajar inti tetap berjalan penuh secara offline.
 - Pengukuran beban kognitif di dalam aplikasi (dilakukan dengan angket terpisah pada tahap Evaluation)
 
 ## 3. Pengguna

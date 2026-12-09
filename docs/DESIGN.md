@@ -63,8 +63,12 @@ Beranda
 │   ├── Cerita Pendek
 │   └── Cerita Panjang
 ├── Ingat Lagi: Pecahan (F8)
-└── Menu (⋮): Ganti kode siswa · Ukuran huruf · Mode gelap · Area guru (PIN → Ekspor) (F11)
+└── Menu (⋮): Ganti kode siswa · Ukuran huruf · Mode gelap · Tanya Chatbot (uji coba) · Area guru (PIN → Ekspor) (F11)
 ```
+
+> **Tanya Chatbot [EXP-AI]** adalah eksperimen. Pintu masuknya ada di menu ⋮, bukan tile Beranda, agar Beranda tetap 4 tombol.
+> Menu ini hanya tampil jika server diatur (`VITE_API_URL`). Chatbot butuh internet dan kunci kelas dari Area guru.
+> Percakapan tidak disimpan. Galat memakai gaya "Perlu dicek". Alur bimbingan menunggu ringkasan RMT.
 
 Navigasi utama: maksimal **4 tombol** di beranda. Tidak ada bottom-nav tambahan pada layar belajar atau latihan; hanya tombol ← Kembali.
 

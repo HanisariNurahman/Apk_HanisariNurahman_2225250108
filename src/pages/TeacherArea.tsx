@@ -7,7 +7,7 @@ import { useStudent } from '../components/StudentProvider';
 import { logsToCsv } from '../lib/exportCsv';
 import { checkPin, hashPin, isValidPin } from '../lib/pin';
 import { keys, listStudentCodes, loadLogs, readJSON, writeJSON } from '../lib/storage';
-import { configFromEnv, pendingLogs, syncAll } from '../lib/sync';
+import { configFromEnv, loadClassKey, pendingLogs, saveClassKey, syncAll } from '../lib/sync';
 import '../styles/teacher.css';
 
 const hasServer = () => !!(import.meta.env.VITE_API_URL ?? '').trim();
@@ -111,7 +111,8 @@ function PinInput({ id, label, value, onChange }: { id: string; label: string; v
 function TeacherPanel() {
   const { classCode } = useStudent();
   const [, refresh] = useState(0);
-  const [key, setKey] = useState(() => readJSON<string>(keys.classKey, ''));
+  const [key, setKey] = useState(loadClassKey);
+  const [keySaved, setKeySaved] = useState<boolean | null>(null);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -190,18 +191,27 @@ function TeacherPanel() {
               className="code-input code-input-sm"
               type="password"
               autoComplete="off"
+              aria-describedby="class-key-status"
               value={key}
-              onChange={(e) => setKey(e.target.value.trim())}
-              onBlur={() => writeJSON(keys.classKey, key)}
+              onChange={(e) => {
+                // Disimpan setiap ketikan: tidak bergantung pada blur atau tombol "Kirim sekarang".
+                const v = e.target.value.trim();
+                setKey(v);
+                setKeySaved(saveClassKey(v));
+              }}
             />
+            <p id="class-key-status" className="muted" role="status">
+              {keySaved === false
+                ? 'Kunci kelas gagal disimpan di HP ini.'
+                : key
+                  ? 'Kunci kelas tersimpan di HP ini. Dipakai untuk kirim log dan chatbot.'
+                  : 'Isi kunci kelas dari peneliti. Dipakai untuk kirim log dan chatbot.'}
+            </p>
             <button
               type="button"
               className="btn-primary"
               disabled={busy || !key || totalPending === 0}
-              onClick={() => {
-                writeJSON(keys.classKey, key);
-                void sendNow();
-              }}
+              onClick={() => void sendNow()}
             >
               {busy ? 'Mengirim…' : `Kirim sekarang (${totalPending})`}
             </button>

@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AttemptLog } from '../types';
 import { appendLog, keys, writeJSON } from './storage';
-import { MAX_BATCH, configFromEnv, loadSynced, pendingLogs, syncStudent } from './sync';
+import { chatConfig } from './chat';
+import { MAX_BATCH, configFromEnv, loadClassKey, loadSynced, pendingLogs, saveClassKey, syncStudent } from './sync';
 
 function fakeStorage(): Storage {
   const m = new Map<string, string>();
@@ -151,5 +152,36 @@ describe('configFromEnv', () => {
     vi.stubEnv('VITE_API_URL', 'http://api.test/api/');
     writeJSON(keys.classKey, 'k8a');
     expect(configFromEnv()).toEqual({ apiUrl: 'http://api.test/api', classKey: 'k8a' });
+  });
+});
+
+describe('saveClassKey / loadClassKey (Area guru → sinkronisasi & chatbot)', () => {
+  it('kunci yang disimpan Area guru langsung dipakai chatbot dan sinkronisasi', () => {
+    vi.stubEnv('VITE_API_URL', 'http://127.0.0.1:8000/api');
+    expect(chatConfig()).toBeNull();
+    expect(saveClassKey('  k8a  ')).toBe(true);
+    expect(loadClassKey()).toBe('k8a');
+    expect(chatConfig()).toEqual({ apiUrl: 'http://127.0.0.1:8000/api', classKey: 'k8a' });
+    expect(configFromEnv()).toEqual(chatConfig());
+  });
+
+  it('setiap ketikan menimpa nilai sebelumnya (tanpa perlu blur atau tombol kirim)', () => {
+    saveClassKey('k');
+    saveClassKey('k8');
+    saveClassKey('k8a');
+    expect(loadClassKey()).toBe('k8a');
+  });
+
+  it('kosong → kunci dihapus, chatbot kembali meminta kunci', () => {
+    vi.stubEnv('VITE_API_URL', 'http://127.0.0.1:8000/api');
+    saveClassKey('k8a');
+    saveClassKey('   ');
+    expect(loadClassKey()).toBe('');
+    expect(chatConfig()).toBeNull();
+  });
+
+  it('nilai rusak di penyimpanan diabaikan', () => {
+    writeJSON(keys.classKey, 123);
+    expect(loadClassKey()).toBe('');
   });
 });
