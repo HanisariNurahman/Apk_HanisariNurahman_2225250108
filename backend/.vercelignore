@@ -1,0 +1,11 @@
+# Jangan unggah ke Vercel: rahasia, lingkungan lokal, database, dan tes.
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+*.db
+.pytest_cache/
+tests/
+Dockerfile
