@@ -44,6 +44,24 @@ def test_tanpa_parameter_tidak_diubah(entry):
     assert entry.restore_path(scope) is scope
 
 
+def test_root_path_dari_runtime_dikosongkan(entry):
+    # Bila runtime mengisi root_path, Starlette memotong path → semua 404. Harus dikosongkan.
+    scope = {"type": "http", "path": "/api/health", "root_path": "/api/health", "query_string": b""}
+    assert entry.restore_path(scope)["root_path"] == ""
+    scope = {"type": "http", "path": "/api/index", "root_path": "/api/index", "query_string": b"__p=api/health"}
+    out = entry.restore_path(scope)
+    assert (out["path"], out["root_path"]) == ("/api/health", "")
+
+
+def test_alamat_diagnosis(entry):
+    with TestClient(entry.app) as c:
+        r = c.get("/api/index?__p=__vercel_debug")
+    assert r.status_code == 200
+    data = r.json()
+    assert data["entry"] == "api/index.py" and data["routed_path"] == "/__vercel_debug"
+    assert "headers" not in data
+
+
 def test_docs_tersedia(entry):
     with TestClient(entry.app) as c:
         assert c.get("/api/index?__p=docs").status_code == 200
