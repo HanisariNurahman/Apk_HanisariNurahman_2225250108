@@ -16,6 +16,8 @@ __pycache__/
 .env
 .env.*
 !.env.example
+# Hanya berisi alamat API publik (bukan rahasia), dipakai build situs publik
+!.env.production
 # Data ekspor penelitian jangan ikut ter-commit
 *.csv
 
