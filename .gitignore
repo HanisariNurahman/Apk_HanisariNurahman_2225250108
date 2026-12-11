@@ -23,3 +23,5 @@ __pycache__/
 
 # Hasil analisis (bisa berisi data siswa)
 analysis/laporan*/
+.vercel
+.env*
